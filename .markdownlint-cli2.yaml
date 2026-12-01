@@ -1,0 +1,15 @@
+# markdownlint configuration.
+#
+# MD013 (line-length) is off: the documentation is written one sentence per line and rendered at
+# the reader's own width.
+#
+# MD033 (no-inline-html) allows <details> and <summary> only, for collapsible sections, which
+# GitHub renders and Markdown has no syntax for.
+
+gitignore: true
+config:
+  MD013: false
+  MD033:
+    allowed_elements:
+      - "details"
+      - "summary"

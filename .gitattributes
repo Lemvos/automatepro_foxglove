@@ -1,0 +1,5 @@
+# A .foxe is a zip archive: never diff or convert it.
+*.foxe binary
+# Layouts and documentation keep LF line endings on every platform.
+*.json text eol=lf
+*.md text eol=lf

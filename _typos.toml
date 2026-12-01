@@ -1,0 +1,4 @@
+# typos configuration: its dictionary of known misspellings, with no word list of our own.
+# Mermaid node ids, such as ABD, are not words, so fenced mermaid blocks are skipped.
+[default]
+extend-ignore-re = ["(?s)```mermaid.*?```"]

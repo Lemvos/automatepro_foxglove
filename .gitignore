@@ -1,0 +1,16 @@
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Secrets, keys and certificates: prevent accidental commits
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
