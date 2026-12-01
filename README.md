@@ -1,26 +1,49 @@
-# AutomatePro Foxglove 
-Enhance your AutomatePro experience with custom extensions and layouts for Foxglove Studio.
+# AutomatePro Foxglove
 
-## Installation
-Before proceeding, ensure that Foxglove Studio is installed on your device. Follow these steps to download and install the extensions and layouts from this repository.
+Foxglove extensions and layouts for the AutomatePro robot computer.
 
-### Getting Started
-Clone this repository or download the files directly to your local machine.
+## Contents
 
-### Extensions
-To install an extension:
+| Item                         | What it does                                                                                                                            | Where                                                                                             |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| AutomatePro Configurator     | A panel to set up and check a robot: system load, node parameters and YAML files, GNSS, cameras, IMU, the IO controller and diagnostics | [`extension/automatepro-configurator`](extension/automatepro-configurator) (first release coming) |
+| AutomatePro IO Control Panel | A panel to monitor the AutomatePro IO controller and drive its outputs                                                                  | [`extension/automatepro-io-control-panel`](extension/automatepro-io-control-panel)                |
+| IO control layout            | The IO Control Panel with a 3D view, camera, plots and the ROS log                                                                      | [`layout/automatepro_io_control_panel.json`](layout/automatepro_io_control_panel.json)            |
 
-1. Open Foxglove Studio.
-2. Navigate to Settings.
-3. Select Extensions > Install Local Extension.
-4. Locate and select the downloaded file with the .foxe extension.
+## Requirements
 
-### Layouts
-To import a layout:
+- The [Foxglove](https://foxglove.dev/download) desktop or web app.
+- The robot's `foxglove_bridge`, reachable from this computer.
+- For the Configurator's features that write to the robot: the AutomatePro configurator server, for AutomatePro customers.
 
-1. Open Foxglove Studio.
-2. Go to the Dashboard.
-3. Click on Layouts > Import from File.
-4. Choose the downloaded .json file.
+## Install
 
-For any issues during installation or usage, please refer to our [support page](https://docs.lemvos.com) or open an issue in this repository.
+### Extension
+
+1. Download the `.foxe` file from its folder.
+2. Drag it onto a Foxglove window, or open **Settings > Extensions** and install the local file.
+
+### Layout
+
+1. Download the `.json` file from [`layout`](layout).
+2. In Foxglove, open **Layouts > Import from file** and choose it.
+
+### Connect to the robot
+
+In Foxglove, open **Open connection > Foxglove WebSocket** and enter `ws://ROBOT_IP:8765` with the robot's address.
+
+## Documentation
+
+- [AutomatePro documentation](https://docs.lemvos.com/automatepro/quick-start-guide)
+- Each extension's own guide shows in Foxglove under **Settings > Extensions**, on the extension's page.
+
+## Support
+
+- Bugs and feature requests: [GitHub issues](https://github.com/Lemvos/automatepro_foxglove/issues).
+- Security: see [SECURITY.md](SECURITY.md).
+- Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[Apache License 2.0](LICENSE).
+Copyright (c) Lemvos GmbH.
