@@ -14,7 +14,8 @@ Foxglove extensions and layouts for the AutomatePro robot computer.
 
 - The [Foxglove](https://foxglove.dev/download) desktop or web app.
 - The robot's `foxglove_bridge`, reachable from this computer.
-- For the Configurator's features that write to the robot: the AutomatePro configurator server, for AutomatePro customers.
+- For the Configurator's features that write files or devices on the robot: the AutomatePro configurator server, `ros-humble-automatepro-configurator-server`, from the AutomatePro APT source, for AutomatePro customers.
+  Without it the Configurator still shows the robot and tunes its running nodes through `foxglove_bridge`.
 
 ## Install
 
