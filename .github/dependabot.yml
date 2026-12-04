@@ -1,0 +1,23 @@
+# Keeps the SHA-pinned actions in .github/workflows current. Every update is a
+# pull request that a person reviews and merges; nothing here enables
+# automerge.
+#
+# Bumped by hand instead: the digest-pinned markdownlint image and the
+# actionlint version and checksum in ci.yaml.
+version: 2
+
+updates:
+  # One grouped pull request a week carries every action bump.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    open-pull-requests-limit: 5
+    # Conventional Commits, matching the rest of the repository history.
+    commit-message:
+      prefix: chore
+      include: scope
