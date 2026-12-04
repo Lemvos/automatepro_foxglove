@@ -45,5 +45,6 @@ In Foxglove, open **Open connection > Foxglove WebSocket** and enter `ws://ROBOT
 
 ## License
 
-[Apache License 2.0](LICENSE).
+The files of this repository, such as this README and the layouts, are under the [Apache License 2.0](LICENSE).
+Each extension's `.foxe` file carries its own license, shown in Foxglove under **Settings > Extensions**, on the extension's page.
 Copyright (c) Lemvos GmbH.
