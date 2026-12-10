@@ -1,0 +1,170 @@
+name: CI
+
+# Every check of this repository, and the all-green job that summarizes them.
+# all-green is the one status check the default branch's ruleset requires, so
+# adding or removing a check job needs no ruleset edit: change all-green's needs
+# instead.
+#
+# Self-contained on purpose: the repository is public, and a public repository
+# cannot call workflows or actions from a private one. Only SHA-pinned public
+# actions are used, on GitHub-hosted runners.
+#
+# The edited type re-runs the checks when a pull request title is corrected.
+on:
+  push:
+    branches: [pre-release]
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  workflow_dispatch:
+
+# Supersede an in-progress run when a pull request is pushed again.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege: every job only reads the repository. No job needs the token
+# after its checkout, so no checkout leaves it in the git config.
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Runs outside a container: the GitHub-hosted ubuntu images ship shellcheck,
+  # which actionlint delegates run-block linting to.
+  lint-workflows:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A pinned version plus a published checksum, rather than a third-party
+      # wrapper action: one fewer supply-chain dependency, and the same binary
+      # can be run locally. Bump ACTIONLINT_VERSION and ACTIONLINT_SHA256
+      # together; the checksum is from the release's
+      # actionlint_<version>_checksums.txt.
+      - name: Install actionlint
+        env:
+          ACTIONLINT_VERSION: '1.7.7'
+          ACTIONLINT_SHA256: '023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757'
+        run: |
+          set -euo pipefail
+          curl -sSfL -o actionlint.tar.gz \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  actionlint.tar.gz" | sha256sum -c -
+          tar -xzf actionlint.tar.gz actionlint
+
+      # actionlint silently skips run-block linting when shellcheck is missing,
+      # which would turn a partial check into a green run. Fail instead.
+      - name: Lint workflows
+        run: |
+          set -euo pipefail
+          command -v shellcheck > /dev/null || {
+            echo "::error::shellcheck not found; actionlint would skip run-block linting"
+            exit 1
+          }
+          ./actionlint -color
+
+  lint-docs-and-config:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Version-pinned so a yamllint release cannot turn this job red without a
+      # commit here. The rule set comes from .yamllint at the repository root,
+      # which yamllint discovers on its own.
+      - name: Lint YAML
+        env:
+          YAMLLINT_VERSION: '1.38.0'
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --disable-pip-version-check \
+            "yamllint==${YAMLLINT_VERSION}"
+          yamllint .
+
+      # Digest-pinned so an upstream rebuild of the tag cannot change the rule
+      # set under us. The rule set comes from .markdownlint-cli2.yaml.
+      - name: Lint Markdown
+        env:
+          MARKDOWNLINT_IMAGE: davidanson/markdownlint-cli2:v0.18.1@sha256:173cb697a255a8a985f2c6a83b4f7a8b3c98f4fb382c71c45f1c52e4d4fed63a
+        run: |
+          set -euo pipefail
+          docker run --rm -u "$(id -u):$(id -g)" -v "${PWD}:/workdir" \
+            "${MARKDOWNLINT_IMAGE}" "**/*.md"
+
+  # The published files: every layout parses as JSON, and every .foxe is an
+  # extension archive that carries no source code. The runner's python3 is
+  # enough; the script uses the standard library only.
+  check-artifacts:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check layouts and extensions
+        run: python3 .github/scripts/check-artifacts.py
+
+  # The squash-merge commit takes the pull request title as its subject, so the
+  # title has to parse as a Conventional Commits subject. The job also runs on a
+  # push or a manual run, where there is no title and the step is skipped, so
+  # all-green never sees it skipped. Dependabot titles are generated, carry a
+  # valid type and run past 72 characters, so the step skips them too. The
+  # title reaches the script through env:, never interpolated.
+  pr-title:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Lint the pull request title
+        if: >-
+          github.event_name == 'pull_request'
+          && github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -euo pipefail
+          types='feat|fix|build|chore|ci|docs|perf|refactor|style|test'
+          pattern="^(${types})(\([a-z0-9_./-]+\))?!?: [a-z0-9\`].*[^.]\$"
+          if ! [[ "${TITLE}" =~ ${pattern} ]]; then
+            echo "::error::The title is not '<type>[(scope)][!]: <description>' with a type from ${types//|/, }, a lowercase description and no trailing period: ${TITLE}"
+            exit 1
+          fi
+          if [ "${#TITLE}" -gt 72 ]; then
+            echo "::error::The title is ${#TITLE} characters long; the limit is 72."
+            exit 1
+          fi
+          echo "Title OK: ${TITLE}"
+
+  # The check the ruleset requires. It runs even when a job it needs failed or
+  # was cancelled, and passes only when every one of them succeeded: failure,
+  # cancelled and skipped all fail it, so a job that never ran cannot pass the
+  # gate.
+  all-green:
+    if: always()
+    needs: [lint-workflows, lint-docs-and-config, check-artifacts, pr-title]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every check to have succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          set -euo pipefail
+          echo "Results: ${RESULTS}"
+          for result in ${RESULTS}; do
+            if [ "${result}" != "success" ]; then
+              echo "::error::A required check ended as ${result}."
+              exit 1
+            fi
+          done

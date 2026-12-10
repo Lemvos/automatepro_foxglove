@@ -1,26 +1,68 @@
-# AutomatePro Foxglove 
-Enhance your AutomatePro experience with custom extensions and layouts for Foxglove Studio.
+# AutomatePro Foxglove
+
+[![CI](https://img.shields.io/github/actions/workflow/status/Lemvos/automatepro_foxglove/ci.yaml?branch=pre-release)](https://github.com/Lemvos/automatepro_foxglove/actions)
+
+Foxglove extensions and layouts for the AutomatePro robot computer.
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [Security](#security)
+- [License](#license)
+
+## Overview
+
+| Item | What it does | Where |
+| --- | --- | --- |
+| AutomatePro Configurator | A panel to set up and check a robot: system load, node parameters and YAML files, GNSS, cameras, IMU, the IO controller and diagnostics | [`extension/automatepro-configurator`](extension/automatepro-configurator) (first release coming) |
+| AutomatePro IO Control Panel | A panel to monitor the AutomatePro IO controller and drive its outputs | [`extension/automatepro-io-control-panel`](extension/automatepro-io-control-panel) |
+| IO control layout | The IO Control Panel with a 3D view, camera, plots and the ROS log | [`layout/automatepro_io_control_panel.json`](layout/automatepro_io_control_panel.json) |
+
+## Prerequisites
+
+- The [Foxglove](https://foxglove.dev/download) desktop or web app.
+- The robot's `foxglove_bridge`, reachable from this computer.
+- For the Configurator's features that write files or devices on the robot: the AutomatePro configurator server, `ros-humble-automatepro-configurator-server`, from the AutomatePro APT source, for AutomatePro customers.
+  Without it the Configurator still shows the robot and tunes its running nodes through `foxglove_bridge`.
 
 ## Installation
-Before proceeding, ensure that Foxglove Studio is installed on your device. Follow these steps to download and install the extensions and layouts from this repository.
 
-### Getting Started
-Clone this repository or download the files directly to your local machine.
+### Extension
 
-### Extensions
-To install an extension:
+1. Download the `.foxe` file from its folder.
+2. Drag it onto a Foxglove window, or open **Settings > Extensions** and install the local file.
 
-1. Open Foxglove Studio.
-2. Navigate to Settings.
-3. Select Extensions > Install Local Extension.
-4. Locate and select the downloaded file with the .foxe extension.
+### Layout
 
-### Layouts
-To import a layout:
+1. Download the `.json` file from [`layout`](layout).
+2. In Foxglove, open **Layouts > Import from file** and choose it.
 
-1. Open Foxglove Studio.
-2. Go to the Dashboard.
-3. Click on Layouts > Import from File.
-4. Choose the downloaded .json file.
+## Usage
 
-For any issues during installation or usage, please refer to our [support page](https://docs.lemvos.com) or open an issue in this repository.
+In Foxglove, open **Open connection > Foxglove WebSocket** and enter `ws://ROBOT_IP:8765` with the robot's address.
+
+## Documentation
+
+- [AutomatePro documentation](https://docs.lemvos.com/automatepro/quick-start-guide)
+- Each extension's own guide shows in Foxglove under **Settings > Extensions**, on the extension's page.
+- [Contributing](CONTRIBUTING.md): how to report a problem, which pull requests are accepted, and the checks every change has to pass.
+
+## Contributing
+
+Lemvos Robotics maintains these extensions and layouts: report a bug or ask for a feature in an [issue](https://github.com/Lemvos/automatepro_foxglove/issues).
+Pull requests that add or improve a layout are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Security
+
+Report a suspected vulnerability privately, as [SECURITY.md](SECURITY.md) describes.
+
+## License
+
+The files of this repository, such as this README and the layouts, are under the [Apache License 2.0](LICENSE).
+Each extension's `.foxe` file carries its own license, shown in Foxglove under **Settings > Extensions**, on the extension's page.
+Copyright (c) Lemvos GmbH.
