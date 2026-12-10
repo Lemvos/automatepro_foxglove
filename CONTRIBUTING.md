@@ -8,7 +8,7 @@ Never report a vulnerability in a public issue; see [SECURITY.md](SECURITY.md).
 
 ## Checks
 
-CI runs these checks on every pull request and every push to `pre-release`; run the same ones from the repository root before a pull request:
+CI runs these checks on every pull request and every push to `master`; run the same ones from the repository root before a pull request:
 
 | Check | Command | Version in CI | Configuration |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ CI runs these checks on every pull request and every push to `pre-release`; run 
 The layouts and extensions check requires every file in `layout/` to be valid JSON, and every `.foxe` to hold `package.json` and `dist/extension.js` and no source code or source map.
 
 A pull request merges only when the `all-green` check passes, which needs every check above to succeed and the pull request title to be a Conventional Commits subject, such as `feat: add a GNSS layout`.
-Pull requests are squash-merged, so the title becomes the commit on `pre-release`.
+Pull requests are squash-merged, so the title becomes the commit on `master`.
 
 ## Licensing of Contributions
 

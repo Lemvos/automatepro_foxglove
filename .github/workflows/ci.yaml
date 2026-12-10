@@ -12,7 +12,7 @@ name: CI
 # The edited type re-runs the checks when a pull request title is corrected.
 on:
   push:
-    branches: [pre-release]
+    branches: [master]
   pull_request:
     types: [opened, edited, synchronize, reopened]
   workflow_dispatch:

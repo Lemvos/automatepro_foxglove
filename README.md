@@ -1,6 +1,6 @@
 # AutomatePro Foxglove
 
-[![CI](https://img.shields.io/github/actions/workflow/status/Lemvos/automatepro_foxglove/ci.yaml?branch=pre-release)](https://github.com/Lemvos/automatepro_foxglove/actions)
+[![CI](https://img.shields.io/github/actions/workflow/status/Lemvos/automatepro_foxglove/ci.yaml?branch=master)](https://github.com/Lemvos/automatepro_foxglove/actions)
 
 Foxglove extensions and layouts for the AutomatePro robot computer.
 
