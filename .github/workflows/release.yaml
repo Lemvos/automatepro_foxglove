@@ -1,0 +1,89 @@
+name: Release
+
+# A release is one deliberate vX.Y.Z tag on a commit of the default branch. To
+# release, add a "## X.Y.Z (YYYY-MM-DD)" section to CHANGELOG.md that lists the
+# extensions and layouts the repository then holds, merge it, tag the merge
+# commit vX.Y.Z and push the tag. This workflow creates the GitHub release with
+# that section as its notes and every .foxe and layout attached.
+#
+# The tagged commit has already passed ci.yaml on the default branch, so only
+# the artifact check runs again here: it is what keeps source code out of a
+# published .foxe.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    # The one job that writes: it creates the release and uploads its assets.
+    permissions:
+      contents: write
+    steps:
+      # fetch-depth: 0 because the tag check needs the history between the
+      # tagged commit and the default branch tip.
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The repository is public, so the fetch needs no credentials.
+      - name: Verify the tag
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          if ! [[ "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::${GITHUB_REF_NAME} is not a vX.Y.Z tag."
+            exit 1
+          fi
+          git fetch --no-tags origin "${DEFAULT_BRANCH}"
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" FETCH_HEAD; then
+            echo "::error::Tag ${GITHUB_REF_NAME} (${GITHUB_SHA}) is not on ${DEFAULT_BRANCH}. Tag a merged commit."
+            exit 1
+          fi
+          echo "Tag ${GITHUB_REF_NAME} (${GITHUB_SHA}) is on ${DEFAULT_BRANCH}."
+
+      - name: Check layouts and extensions
+        run: python3 .github/scripts/check-artifacts.py
+
+      - name: Write the release notes
+        run: python3 .github/scripts/release-notes.py "${GITHUB_REF_NAME#v}" "${RUNNER_TEMP}/notes.md"
+
+      # Release assets share one flat list of names, so two files of the same
+      # name in different folders would overwrite each other; refuse instead.
+      - name: Collect the assets
+        run: |
+          set -euo pipefail
+          assets="${RUNNER_TEMP}/assets"
+          mkdir "${assets}"
+          while IFS= read -r -d '' file; do
+            name="$(basename "${file}")"
+            if [ -e "${assets}/${name}" ]; then
+              echo "::error file=${file}::Another release asset is already named ${name}."
+              exit 1
+            fi
+            cp "${file}" "${assets}/${name}"
+          done < <(find extension -type f -name '*.foxe' -print0
+                   find layout -maxdepth 1 -type f -name '*.json' -print0)
+          (cd "${assets}" && sha256sum -- * > SHA256SUMS)
+          ls -l "${assets}"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release create "${GITHUB_REF_NAME}" "${RUNNER_TEMP}"/assets/* \
+            --title "${GITHUB_REF_NAME#v}" \
+            --notes-file "${RUNNER_TEMP}/notes.md"

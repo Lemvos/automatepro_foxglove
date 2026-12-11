@@ -50,6 +50,7 @@ In Foxglove, open **Open connection > Foxglove WebSocket** and enter `ws://ROBOT
 
 - [AutomatePro documentation](https://docs.lemvos.com/automatepro/quick-start-guide)
 - Each extension's own guide shows in Foxglove under **Settings > Extensions**, on the extension's page.
+- [Changelog](CHANGELOG.md): the extensions and layouts each release holds.
 - [Contributing](CONTRIBUTING.md): how to report a problem, which pull requests are accepted, and the checks every change has to pass.
 
 ## Contributing
